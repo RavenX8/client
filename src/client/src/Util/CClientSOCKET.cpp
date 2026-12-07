@@ -302,6 +302,11 @@ void  CClientSOCKET::Packet_Recv(int iToRecvBytes) {
         this->m_nPacketSize = this->mF_DRH( &(reinterpret_cast<t_PACKET*>(m_pRecvPacket)->m_HEADER) );
 #else
         this->m_nPacketSize = (reinterpret_cast<t_PACKET*>(m_pRecvPacket)->m_HEADER).m_nSize;
+        // Without the crypt nothing else checks the size (mF_DRH does): one
+        // outside a header and MAX_PACKET_SIZE would overrun m_pRecvPacket.
+        if ( this->m_nPacketSize < static_cast<short>( sizeof( t_PACKETHEADER ) ) ||
+             this->m_nPacketSize > static_cast<short>( MAX_PACKET_SIZE ) )
+          this->m_nPacketSize = 0;
 #endif
         if ( !this->m_nPacketSize ) {
           // 패킷 오류 !!!
