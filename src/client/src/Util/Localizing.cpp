@@ -34,9 +34,13 @@ int CLocalizing::GetCharsetFromLang(LANGID langid) {
     case LANG_KOREAN: return HANGEUL_CHARSET;
     case LANG_CHINESE: {
       switch ( SUBLANGID(langid) ) {
-        case SUBLANG_CHINESE_SIMPLIFIED: return GB2312_CHARSET;
-        case SUBLANG_CHINESE_TRADITIONAL: return CHINESEBIG5_CHARSET;
+        case SUBLANG_CHINESE_SIMPLIFIED:
+        case SUBLANG_CHINESE_SINGAPORE: return GB2312_CHARSET; // simplified characters
+        case SUBLANG_CHINESE_TRADITIONAL:
+        case SUBLANG_CHINESE_HONGKONG:
+        case SUBLANG_CHINESE_MACAU: return CHINESEBIG5_CHARSET; // traditional characters
       }
+      return ANSI_CHARSET; // another Chinese: the default, not on into Greek below
     }
     case LANG_GREEK: return GREEK_CHARSET;
     case LANG_TURKISH: return TURKISH_CHARSET;
