@@ -16,8 +16,7 @@ jobs:
       - name: Enable Developer Command Prompt
         uses: ilammy/msvc-dev-cmd@v1.11.0
         with:
-          arch: x86
-#          arch: x64
+          arch: x64
       - uses: seanmiddleditch/gha-setup-ninja@v3
       - name: Get processor arch
         run: echo "PROCESSOR_ARCH=$Env:PROCESSOR_ARCHITECTURE" | out-file -FilePath $Env:GITHUB_ENV -Encoding utf-8 -append
@@ -34,7 +33,7 @@ jobs:
             ${{github.workspace}}/build/3rdparty/bin
             ${{github.workspace}}/build/3rdparty/lib
             ${{github.workspace}}/build/3rdparty/include
-          key: ${{ runner.os }}-${{env.BUILD_TYPE}}-${{ hashFiles('submodule_info') }}
+          key: ${{ runner.os }}-x64-${{env.BUILD_TYPE}}-${{ hashFiles('submodule_info') }}
 
       - name: Configure CMake
         working-directory: ${{github.workspace}}/build
@@ -79,8 +78,7 @@ jobs:
       - name: Enable Developer Command Prompt
         uses: ilammy/msvc-dev-cmd@v1.11.0
         with:
-          arch: x86
-#          arch: x64
+          arch: x64
       - uses: seanmiddleditch/gha-setup-ninja@v3
       - name: Get processor arch
         run: echo "PROCESSOR_ARCH=$Env:PROCESSOR_ARCHITECTURE" | out-file -FilePath $Env:GITHUB_ENV -Encoding utf-8 -append
@@ -99,7 +97,7 @@ jobs:
             ${{github.workspace}}/build/3rdparty/bin
             ${{github.workspace}}/build/3rdparty/lib
             ${{github.workspace}}/build/3rdparty/include
-          key: ${{ runner.os }}-${{env.BUILD_TYPE}}-${{ hashFiles('submodule_info') }}
+          key: ${{ runner.os }}-x64-${{env.BUILD_TYPE}}-${{ hashFiles('submodule_info') }}
 
       - name: Configure CMake
         working-directory: ${{github.workspace}}/build
