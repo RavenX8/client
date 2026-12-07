@@ -274,6 +274,7 @@ CCharModelDATA::~CCharModelDATA() {
 bool           CCharModelDATA::Load_MOBorNPC(char* szFileName) {
   CFileSystem* pFileSystem = (CVFSManager::GetSingleton()).GetFileSystem();
   if ( pFileSystem->OpenFile( szFileName ) == false ) {
+    (CVFSManager::GetSingleton()).ReturnToManager( pFileSystem );
     return false;
   }
 

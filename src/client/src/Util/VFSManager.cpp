@@ -113,5 +113,7 @@ bool CVFSManager::IsExistFile(const char* pFileName) {
   if ( pFileSystem == nullptr )
     return false;
 
-  return pFileSystem->IsExist( pFileName );
+  const bool exists = pFileSystem->IsExist( pFileName );
+  ReturnToManager( pFileSystem );
+  return exists;
 }

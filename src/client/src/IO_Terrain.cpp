@@ -1510,6 +1510,7 @@ void CMAP::ReadObjINFO(CFileSystem* pFileSystem, long lOffset, int iLumpType) {
 bool           CMAP::LoadLightMapINFO(int iLumpType, char* szLightFileINF, char* szPath) {
   CFileSystem* pFileSystem = (CVFSManager::GetSingleton()).GetFileSystem();
   if ( pFileSystem->OpenFile( szLightFileINF ) == false ) {
+    (CVFSManager::GetSingleton()).ReturnToManager( pFileSystem );
     char* szStr = CStr::Printf( "File [%s] open error ", szLightFileINF );
     //g_pCApp->ErrorBOX(szStr, "ERROR", MB_OK);
     return false;
@@ -1587,6 +1588,7 @@ CMAP*   CMAP::Load(char* szFileName, short nZoneMapXIDX, short nZoneMapYIDX) {
   /// Load file
   CFileSystem* pFileSystem = (CVFSManager::GetSingleton()).GetFileSystem();
   if ( pFileSystem->OpenFile( szFullPathName ) == false ) {
+    (CVFSManager::GetSingleton()).ReturnToManager( pFileSystem );
     /// 원래 없을 수도 있다.
     //char *szStr = CStr::Printf ("File [%s] open error ", szFullPathName );
     //g_pCApp->ErrorBOX(szStr, "ERROR", MB_OK);
@@ -2217,6 +2219,7 @@ bool CTERRAIN::LoadZONE(short nZoneNO, bool bPlayBGM) {
 
   CFileSystem* pFileSystem = (CVFSManager::GetSingleton()).GetFileSystem();
   if ( pFileSystem->OpenFile( ZONE_FILE( nZoneNO ) ) == false ) {
+    (CVFSManager::GetSingleton()).ReturnToManager( pFileSystem );
     char* szStr = CStr::Printf( "File [%s] open error ", ZONE_FILE( nZoneNO ) );
     g_pCApp->ErrorBOX( szStr, "ERROR", MB_OK );
     return false;

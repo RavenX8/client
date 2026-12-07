@@ -28,6 +28,7 @@ bool tagMOTION::LoadZMO(char* szFileName) {
 
   CFileSystem* pFileSystem = (CVFSManager::GetSingleton()).GetFileSystem();
   if ( pFileSystem->OpenFile( szFileName ) == false ) {
+    (CVFSManager::GetSingleton()).ReturnToManager( pFileSystem );
     char* szStr = CStr::Printf( "File [%s] open error ", szFileName );
     g_pCApp->ErrorBOX( szStr, "ERROR", MB_OK );
     return false;

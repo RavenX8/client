@@ -234,6 +234,7 @@ bool CModelDATA<CModelPart>::Load(char* szFileName, short nBoneIdx, short nDummy
 
   CFileSystem* pFileSystem = (CVFSManager::GetSingleton()).GetFileSystem();
   if ( pFileSystem->OpenFile( szFileName ) == false ) {
+    (CVFSManager::GetSingleton()).ReturnToManager( pFileSystem );
     char* szStr = CStr::Printf( "File [%s] open error ", szFileName );
     g_pCApp->ErrorBOX( szStr, "ERROR", MB_OK );
     return false;
