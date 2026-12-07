@@ -43,6 +43,7 @@ bool CRoughMap::Load(char* szMapName, int iZoneMapX, int iZoneMapY) {
   /// Load file
   CFileSystem* pFileSystem = (CVFSManager::GetSingleton()).GetFileSystem();
   if ( pFileSystem->OpenFile( szFullPathName ) == false ) {
+    (CVFSManager::GetSingleton()).ReturnToManager( pFileSystem );
     /// 원래 없을 수도 있다.
     //char *szStr = CStr::Printf ("File [%s] open error ", szFullPathName );
     //g_pCApp->ErrorBOX(szStr, "ERROR", MB_OK);
@@ -115,8 +116,7 @@ bool    CRoughMap::LoadEngineObject(char* szMapName, int iZoneMapX, int iZoneMap
   char* szFullPathName = CStr::Printf( "%sPlanMap.dds", szMapName );
 
   /// Load file
-  CFileSystem* pFileSystem = (CVFSManager::GetSingleton()).GetFileSystem();
-  if ( pFileSystem->IsExist( szFullPathName ) == false ) {
+  if ( !CVFSManager::GetSingleton().IsExistFile( szFullPathName ) ) {
     szFullPathName = "3DData\\Terrain\\default_light.dds";
   }
 

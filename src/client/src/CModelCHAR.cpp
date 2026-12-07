@@ -6,6 +6,7 @@
 #include "IO_Terrain.h"
 #include "CModelCHAR.h"
 #include "Util//VFSManager.h"
+#include "Util/MotionIndex.h"
 
 CCharModelDATA g_MOBandNPC;
 
@@ -31,6 +32,10 @@ CCharMODEL::~CCharMODEL() {
 }
 
 tagMOTION*   CCharMODEL::GetMOTION(short nIndex) {
+  // An NPC has MAX_MOB_ANI motions; past them (a bad SET_MOTION) there is none.
+  if ( !motion_index_ok( nIndex, MAX_MOB_ANI ) )
+    return nullptr;
+
   tagMOTION* pData = g_MotionFILE.KEY_GetMOTION( m_BoneAniFILE[nIndex] );
 
   if ( nullptr == pData ) {
@@ -77,7 +82,9 @@ void    CCharMODEL::SetMeshMOTION(HNODE** pphPartVIS, short nAniIdx) {
 
     for ( nU = 0; nU < m_pBodyPART[nB]->m_nPartCNT; nU++ ) {
       if ( m_pBodyPART[nB]->m_pParts[nU].m_pMeshAniFILE ) {
-        hMotion = g_MotionFILE.KEY_GetZMOTION( m_pBodyPART[nB]->m_pParts[nU].m_pMeshAniFILE[nAniIdx] );
+        // A part has MAX_AVT_ANI mesh motions; an action past them (every
+        // emote, 22 and up) reads as an empty slot: no mesh motion.
+        hMotion = g_MotionFILE.KEY_GetZMOTION( motion_slot( m_pBodyPART[nB]->m_pParts[nU].m_pMeshAniFILE, MAX_AVT_ANI, nAniIdx ) );
         if ( hMotion ) {
           attachMotion( pphPartVIS[nB][nU], hMotion );
         } else {
@@ -274,6 +281,7 @@ CCharModelDATA::~CCharModelDATA() {
 bool           CCharModelDATA::Load_MOBorNPC(char* szFileName) {
   CFileSystem* pFileSystem = (CVFSManager::GetSingleton()).GetFileSystem();
   if ( pFileSystem->OpenFile( szFileName ) == false ) {
+    (CVFSManager::GetSingleton()).ReturnToManager( pFileSystem );
     return false;
   }
 

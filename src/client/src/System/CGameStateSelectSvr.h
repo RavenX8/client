@@ -17,6 +17,9 @@ public:
   int  Enter(int   iPrevStateID) override;
   int  Leave(int   iNextStateID) override;
   void ServerDisconnected() override;
+  // Here the world socket is the only connection: it going down is the
+  // server going down (the zone socket reports that only in the game).
+  void WorldServerDisconnected() override { ServerDisconnected(); }
 
   int ProcMouseInput(UINT    uiMsg, WPARAM wParam, LPARAM lParam) override;
   int ProcKeyboardInput(UINT uiMsg, WPARAM wParam, LPARAM lParam) override;

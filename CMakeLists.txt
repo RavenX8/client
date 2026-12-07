@@ -84,6 +84,7 @@ find_package(Threads REQUIRED)
 
 include(Build-ogg)
 include(Build-lua)
+include(Build-lua40)
 include(Build-zlib)
 include(Build-expat)
 include(Build-ijl15) # This doesn't actually build anything, just sets up the target

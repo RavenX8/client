@@ -1510,6 +1510,7 @@ void CMAP::ReadObjINFO(CFileSystem* pFileSystem, long lOffset, int iLumpType) {
 bool           CMAP::LoadLightMapINFO(int iLumpType, char* szLightFileINF, char* szPath) {
   CFileSystem* pFileSystem = (CVFSManager::GetSingleton()).GetFileSystem();
   if ( pFileSystem->OpenFile( szLightFileINF ) == false ) {
+    (CVFSManager::GetSingleton()).ReturnToManager( pFileSystem );
     char* szStr = CStr::Printf( "File [%s] open error ", szLightFileINF );
     //g_pCApp->ErrorBOX(szStr, "ERROR", MB_OK);
     return false;
@@ -1587,6 +1588,7 @@ CMAP*   CMAP::Load(char* szFileName, short nZoneMapXIDX, short nZoneMapYIDX) {
   /// Load file
   CFileSystem* pFileSystem = (CVFSManager::GetSingleton()).GetFileSystem();
   if ( pFileSystem->OpenFile( szFullPathName ) == false ) {
+    (CVFSManager::GetSingleton()).ReturnToManager( pFileSystem );
     /// 원래 없을 수도 있다.
     //char *szStr = CStr::Printf ("File [%s] open error ", szFullPathName );
     //g_pCApp->ErrorBOX(szStr, "ERROR", MB_OK);
@@ -2217,6 +2219,7 @@ bool CTERRAIN::LoadZONE(short nZoneNO, bool bPlayBGM) {
 
   CFileSystem* pFileSystem = (CVFSManager::GetSingleton()).GetFileSystem();
   if ( pFileSystem->OpenFile( ZONE_FILE( nZoneNO ) ) == false ) {
+    (CVFSManager::GetSingleton()).ReturnToManager( pFileSystem );
     char* szStr = CStr::Printf( "File [%s] open error ", ZONE_FILE( nZoneNO ) );
     g_pCApp->ErrorBOX( szStr, "ERROR", MB_OK );
     return false;
@@ -2564,6 +2567,19 @@ short CTERRAIN::Pick_OBJECT(D3DXVECTOR3& PosPICK, float& fDistance) {
   //----------------------------------------------------------------------------------------------------
   // 캐릭터들..
   //----------------------------------------------------------------------------------------------------
+  // A ground object (a walkable piece of the map, some never drawn) does not
+  // hide the characters standing on or behind it: a character the ray meets
+  // wins over it (clicks on monsters there walked instead of attacking). With
+  // none, the ground object stays the pick.
+  const bool  ground_first  = iPickObject && g_pObjMGR->m_pOBJECTS[iPickObject]->Get_TYPE() == OBJ_GROUND;
+  const int   ground_object = iPickObject;
+  const float ground_dist   = fDistance;
+  D3DXVECTOR3 ground_pos    = PosPICK;
+  if ( ground_first ) {
+    fCurDis = fDistance = g_fMaxDistance;
+    iPickObject         = 0;
+  }
+
   pNODE = g_pObjMGR->m_CharLIST.GetHeadNode();
   while ( pNODE ) {
 
@@ -2612,6 +2628,11 @@ short CTERRAIN::Pick_OBJECT(D3DXVECTOR3& PosPICK, float& fDistance) {
     pNODE = g_pObjMGR->m_CharLIST.GetNextNode( pNODE );
   }
 
+  if ( ground_first && !iPickObject ) {
+    iPickObject = ground_object;
+    fDistance   = ground_dist;
+    PosPICK     = ground_pos;
+  }
   return iPickObject;
 }
 
