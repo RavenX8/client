@@ -109,6 +109,11 @@ public :
   short Conversation(int iMenuIDX);
 
   static void Click_ITEM(int  iHandle);
+
+  /// The int the conversation scripts know this event by (an address does
+  /// not fit one on x64), and the event of one; 0 / nullptr for none.
+  int            Handle();
+  static CEvent* FromHandle(int iHandle);
   static void Click_CLOSE(int iHandle);
 
   void Decode(char* pData, int iSize, int iValue1, int iValue2);

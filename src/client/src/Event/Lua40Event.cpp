@@ -150,6 +150,9 @@ static int log_alert(lua_State* L) {
 
 //-------------------------------------------------------------------------------------------------
 
+/// The int scripts know `event` by (CEvent.cpp; this file cannot see CEvent).
+int EventHandle(CEvent* event);
+
 namespace lua40 {
 struct Script {
   lua_State* state;
@@ -192,9 +195,7 @@ int CallInt(Script* script, const char* function, CEvent* event) {
     lua_settop( L, top );
     return failed;
   }
-  // The event as the scripts were given it, an int (QF_getEventOwner turns
-  // it back into the pointer; the build is 32-bit).
-  lua_pushnumber( L, (double)(int)event );
+  lua_pushnumber( L, ::EventHandle( event ) ); // QF_getEventOwner turns it back
   int err    = lua_call( L, 1, 1 );
   int result = failed;
   if ( err == 0 && lua_gettop( L ) > top && lua_isnumber( L, -1 ) )

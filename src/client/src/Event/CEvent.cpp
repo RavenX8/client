@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include <vector>
 
 #include <fcntl.h>
 #include <io.h>
@@ -123,8 +124,39 @@ CEvent::CEvent(int iEventDlgType) {
   LogString (LOG_DEBUG, ">>>> Event CREATED ...\n");
 }
 
+namespace {
+/// The answers on show, by the id their dialog item is given: an int, which
+/// cannot hold a node's address on x64 (the old cast lost its top half, and
+/// clicking any NPC answer crashed). 0 is no answer.
+std::vector<classDLLNODE<tagEventITEM>*> g_click_items;
+
+int click_item_id(classDLLNODE<tagEventITEM>* node) {
+  for ( size_t i = 0; i < g_click_items.size(); ++i )
+    if ( g_click_items[i] == node ) return static_cast<int>( i + 1 );
+  for ( size_t i = 0; i < g_click_items.size(); ++i )
+    if ( !g_click_items[i] ) {
+      g_click_items[i] = node;
+      return static_cast<int>( i + 1 );
+    }
+  g_click_items.push_back( node );
+  return static_cast<int>( g_click_items.size() );
+}
+
+/// The events scripts hold a handle of, by handle - 1.
+std::vector<CEvent*> g_events;
+
+classDLLNODE<tagEventITEM>* click_item(int id) {
+  return id > 0 && id <= static_cast<int>( g_click_items.size() ) ? g_click_items[id - 1] : nullptr;
+}
+} // namespace
+
 CEvent::~CEvent() {
   Del_ClickITEMS();
+  // Its answers and its handle go with it.
+  for ( auto& node : g_click_items )
+    if ( node && node->DATA.m_pEVENT == this ) node = nullptr;
+  for ( auto& event : g_events )
+    if ( event == this ) event = nullptr;
 
   lua40::Close( m_pScript );
 
@@ -562,7 +594,7 @@ short CEvent::Conversation(int iMenuIDX) {
           break;
 
         g_itMGR.QueryDLG_AppendExam( szMessage,           // char* szExam,
-                                     (int)pClickItemNODE, // int iEventID,
+                                     click_item_id( pClickItemNODE ), // int iEventID
                                      Click_ITEM,          // void (*fpExamEvent)(int iEventID) );
                                      GetQueryType()
         );
@@ -676,7 +708,9 @@ void CEvent::Click_ITEM(int iHandle) {
   if ( NULL == iHandle )
     return;
 
-  classDLLNODE<tagEventITEM>* pClickItemNODE = (classDLLNODE<tagEventITEM> *)iHandle;
+  classDLLNODE<tagEventITEM>* pClickItemNODE = click_item( iHandle );
+  if ( !pClickItemNODE )
+    return;
   char*                       fpClick        = pClickItemNODE->DATA.m_pScrITEM->m_ClickFunc.Get();
 
   LogString (LOG_DEBUG, " ClickMENU : %d  call: %s \n", pClickItemNODE->DATA.m_pScrITEM->m_lChildDataIDX, fpClick);
@@ -701,6 +735,26 @@ void CEvent::Click_ITEM(int iHandle) {
 }
 
 //-------------------------------------------------------------------------------------------------
+int CEvent::Handle() {
+  for ( size_t i = 0; i < g_events.size(); ++i )
+    if ( g_events[i] == this ) return static_cast<int>( i + 1 );
+  for ( size_t i = 0; i < g_events.size(); ++i )
+    if ( !g_events[i] ) {
+      g_events[i] = this;
+      return static_cast<int>( i + 1 );
+    }
+  g_events.push_back( this );
+  return static_cast<int>( g_events.size() );
+}
+
+int EventHandle(CEvent* event) {
+  return event ? event->Handle() : 0;
+}
+
+CEvent* CEvent::FromHandle(int iHandle) {
+  return iHandle > 0 && iHandle <= static_cast<int>( g_events.size() ) ? g_events[iHandle - 1] : nullptr;
+}
+
 void CEvent::Click_CLOSE(int iHandle) {
   if ( NULL == iHandle )
     return;
