@@ -2,6 +2,7 @@
   $Header: /Client/CObjCHAR.cpp 652   05-10-20 2:46p Gioend $  
 */
 #include "StdAfx.h"
+#include "Util/MotionIndex.h"
 #include "Game.h"
 #include "OBJECT.h"
 #include "BULLET.H"
@@ -4553,16 +4554,25 @@ int       CObjAVT::Get_BulletNO() {
 //--------------------------------------------------------------------------------
 
 tagMOTION* CObjAVT::Get_MOTION(short nActionIdx) {
+  // No motion for an action past TYPE_MOTION (a bad SET_MOTION from a server).
+  if ( !motion_index_ok( nActionIdx, g_TblAniTYPE.m_nDataCnt ) )
+    return nullptr;
+  // FILE_MOTION with bounds: 0, an empty cell, for a weapon column (item
+  // data) outside the table.
+  auto file_motion = [](int nWeapon, int nAction) {
+    return motion_file( g_TblAniTYPE.m_ppDATA, g_TblAniTYPE.m_nDataCnt, g_TblAniTYPE.m_nColCnt, nAction, nWeapon );
+  };
+
   int      iActionIdx = m_ChangeActionMode.GetAdjustedActionIndex( nActionIdx );
 
   // 오른손 무기 종류에따라...
   short nWeaponTYPE = WEAPON_MOTION_TYPE( this->m_sRWeaponIDX.m_nItemNo );
 
-  short nFileIDX = FILE_MOTION( nWeaponTYPE, iActionIdx );
+  short nFileIDX = file_motion( nWeaponTYPE, iActionIdx );
 
   if ( 0 == nFileIDX ) {
     // 모션이 없으면 맨손 모션으로 대체..
-    nFileIDX = FILE_MOTION( 0, nActionIdx );
+    nFileIDX = file_motion( 0, nActionIdx );
   }
 
   tagMOTION* pMOTION = g_MotionFILE.IDX_GetMOTION( nFileIDX, m_bIsFemale );

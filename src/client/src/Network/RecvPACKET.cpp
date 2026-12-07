@@ -27,6 +27,7 @@ $Header: /Client/Network/RecvPACKET.cpp 690   05-10-27 10:18a Choo0219 $
 #include "../GameProc/CDayNNightProc.h"
 #include "../System/CGame.h"
 #include "../Util/CCheat.h"
+#include "../Util/MotionIndex.h"
 #include "../Common/Calculation.h"
 
 #include "../Interface/CHelpMgr.h"
@@ -769,6 +770,13 @@ void        CRecvPACKET::Recv_gsv_SET_MOTION(RoseCommon::Packet::SrvSetAnimation
   CObjCHAR* pCHAR = g_pObjMGR->Get_ClientCharOBJ(
     packet.get_object_id(), false );
   if ( pCHAR ) {
+    // Ignore a motion the target has none for, before it is stopped below:
+    // the id is what another player (or an NPC's AI data) asked for, passed
+    // on by the server, and the motion tables are plain arrays (TYPE_MOTION's
+    // rows for avatars, MAX_MOB_ANI slots for the rest).
+    const int nMotionCNT = pCHAR->IsUSER() ? g_TblAniTYPE.m_nDataCnt : static_cast<int>( MAX_MOB_ANI );
+    if ( !motion_index_ok( packet.get_id(), nMotionCNT ) || !pCHAR->Get_MOTION( packet.get_id() ) )
+      return;
     
 #pragma message("TODO:: 케릭터에 동작 적용할 부분 테스트 안된곳.." __FILE__)
     gsv_SET_MOTION p_MotionValues;
