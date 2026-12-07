@@ -4,6 +4,7 @@
 #ifndef	__CEVENT_H
 #define	__CEVENT_H
 #include "../Util/classLUA.h"
+#include "Lua40Event.h"
 
 //-------------------------------------------------------------------------------------------------
 
@@ -77,7 +78,7 @@ private:
   char* m_pLuaDATA;
 
   t_HASHKEY                 m_HashKEY;
-  classLUA*                 m_pLUA;
+  lua40::Script*            m_pScript; // its Lua 4.0 state (Lua40Event.h)
   classDLLIST<tagEventITEM> m_EventITEM;
 
   CStrVAR m_EventFUNC[ 16 ];
@@ -108,6 +109,11 @@ public :
   short Conversation(int iMenuIDX);
 
   static void Click_ITEM(int  iHandle);
+
+  /// The int the conversation scripts know this event by (an address does
+  /// not fit one on x64), and the event of one; 0 / nullptr for none.
+  int            Handle();
+  static CEvent* FromHandle(int iHandle);
   static void Click_CLOSE(int iHandle);
 
   void Decode(char* pData, int iSize, int iValue1, int iValue2);

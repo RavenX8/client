@@ -17,7 +17,7 @@
 
 //-------------------------------------------------------------------------------------------------
 int       QF_getEventOwner(int hEvent) {
-  CEvent* pEvent = (CEvent*)hEvent;
+  CEvent* pEvent = CEvent::FromHandle( hEvent );
   if ( pEvent )
     return pEvent->m_iOwnerObjIDX;
   return 0;
